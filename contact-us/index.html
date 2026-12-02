@@ -1087,6 +1087,7 @@
 
         gtag('config', 'G-17LK163FGY');
     </script>
+  <script src="/js/form-validation.js"></script>
 </head>
 
 <body>
@@ -1941,7 +1942,14 @@
                 return;
             }
 
+            // Shared frontend email validation
+            if (window.CRFormValidator && !window.CRFormValidator.validateField(document.getElementById('email'))) {
+                document.getElementById('email').focus();
+                return;
+            }
+
             const submitBtn = document.querySelector('.submit-btn');
+            if (submitBtn.disabled) return; // ignore repeated clicks while sending
             const originalBtnHTML = submitBtn.innerHTML;
             submitBtn.disabled = true;
             submitBtn.innerHTML = 'Sending…';
@@ -1979,6 +1987,12 @@
                     console.error('EmailJS Error:', err);
                     alert('Failed to send message. Please try again.\n\nError: ' + (err.text || err));
                 });
+        }
+
+        // Attach shared email validation (blur + inline message) to the contact form.
+        const crContactEmail = document.getElementById('email');
+        if (crContactEmail && window.CRFormValidator) {
+            window.CRFormValidator.registerField(crContactEmail);
         }
 
         function toggleFaq(el) {

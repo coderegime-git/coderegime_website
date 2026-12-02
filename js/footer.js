@@ -821,8 +821,19 @@ document.addEventListener("DOMContentLoaded", function () {
     // Form submission logic for the modal
     const contactPopupForm = document.querySelector("#contactPopup .cp-form");
     if (contactPopupForm) {
+      // Shared frontend email validation: validate on blur, block invalid submits.
+      const popupEmailField = contactPopupForm.querySelector("#email");
+      if (popupEmailField && window.CRFormValidator) {
+        window.CRFormValidator.registerField(popupEmailField);
+      }
+
       contactPopupForm.addEventListener("submit", function (e) {
         e.preventDefault();
+
+        if (window.CRFormValidator && !window.CRFormValidator.validateField(popupEmailField)) {
+          if (popupEmailField) popupEmailField.focus();
+          return;
+        }
 
         const fname = contactPopupForm.querySelector("#name") ? contactPopupForm.querySelector("#name").value.trim() : '';
         const email = contactPopupForm.querySelector("#email") ? contactPopupForm.querySelector("#email").value.trim() : '';
@@ -845,6 +856,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         const submitBtn = contactPopupForm.querySelector('.cp-submit');
+        if (submitBtn.disabled) return; // ignore repeated clicks while sending
         const originalBtnHTML = submitBtn.innerHTML;
         submitBtn.disabled = true;
         submitBtn.innerHTML = '<span>Sending...</span>';

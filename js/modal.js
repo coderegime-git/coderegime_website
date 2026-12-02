@@ -154,10 +154,17 @@
     });
 
     // --- Form Handling ---
+    const emailInput = document.getElementById('modal-email');
+    if (emailInput && window.CRFormValidator) {
+        window.CRFormValidator.registerField(emailInput);
+    }
+
     const handleModalSubmit = () => {
+        if (submitBtn.disabled) return; // ignore repeated clicks while sending
+
         const fname = document.getElementById('modal-fname').value.trim();
         const lname = document.getElementById('modal-lname').value.trim();
-        const email = document.getElementById('modal-email').value.trim();
+        const email = emailInput ? emailInput.value.trim() : '';
         const phone = document.getElementById('modal-phone').value.trim();
         const budget = document.getElementById('modal-budget').value;
         const service = document.getElementById('modal-service').value;
@@ -171,6 +178,11 @@
 
         if (!agree) {
             alert('Please agree to our Privacy Policy.');
+            return;
+        }
+
+        if (window.CRFormValidator && !window.CRFormValidator.validateField(emailInput)) {
+            if (emailInput) emailInput.focus();
             return;
         }
 

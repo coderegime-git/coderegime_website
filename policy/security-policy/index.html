@@ -113,6 +113,7 @@
 
     gtag('config', 'G-17LK163FGY');
   </script>
+  <script src="/js/form-validation.js"></script>
 </head>
 
 <body>
@@ -387,8 +388,26 @@
         });
       });
 
+      // Shared frontend email validation (blur + inline message)
+      const securityEmailInput = document.getElementById('email');
+      if (securityEmailInput && window.CRFormValidator) {
+        window.CRFormValidator.registerField(securityEmailInput);
+      }
+
       // Handle form submission
       form.addEventListener('submit', function (e) {
+        if (submitBtn.disabled) {
+          e.preventDefault();
+          return;
+        }
+
+        // Block invalid email before FormSubmit receives the POST
+        if (window.CRFormValidator && !window.CRFormValidator.validateField(securityEmailInput)) {
+          e.preventDefault();
+          if (securityEmailInput) securityEmailInput.focus();
+          return;
+        }
+
         // Show loading state
         submitBtn.disabled = true;
         submitBtn.innerHTML = 'Sending... <span class="arrow">→</span>';

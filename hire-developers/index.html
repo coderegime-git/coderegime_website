@@ -95,6 +95,7 @@
     })(window, document, "clarity", "script", "xgjlgfjkhc");
   </script>
   <link rel="stylesheet" href="/css/header.css">
+  <script src="/js/form-validation.js"></script>
 </head>
 
 <body>
@@ -1034,8 +1035,17 @@
 
   <!-- Hire Form Submission (Separate template for hire inquiries, same EmailJS config) -->
   <script>
+    // Shared frontend email validation: blur + inline message.
+    const hireEmailInput = document.getElementById('hire-email');
+    if (hireEmailInput && window.CRFormValidator) {
+      window.CRFormValidator.registerField(hireEmailInput);
+    }
+
     document.getElementById('hireForm').addEventListener('submit', function (e) {
       e.preventDefault();
+
+      const submitBtn = document.getElementById('hire-submit-btn');
+      if (submitBtn.disabled) return; // ignore repeated clicks while sending
 
       const fname = document.getElementById('hire-name').value.trim();
       const email = document.getElementById('hire-email').value.trim();
@@ -1063,7 +1073,11 @@
         return;
       }
 
-      const submitBtn = document.getElementById('hire-submit-btn');
+      if (window.CRFormValidator && !window.CRFormValidator.validateField(hireEmailInput)) {
+        hireEmailInput.focus();
+        return;
+      }
+
       const originalHTML = submitBtn.innerHTML;
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>&nbsp; Sending...';

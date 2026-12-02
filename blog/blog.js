@@ -330,8 +330,8 @@ function renderFullPost(post) {
             <section class="post-newsletter">
                 <h3>Stay Ahead of the Tech Curve</h3>
                 <p>Get weekly insights on software engineering excellence, digital transformation, and emerging technologies directly to your inbox.</p>
-                <form class="post-newsletter-form" onsubmit="event.preventDefault(); var e=this.querySelector('input'); if(e.value){alert('Thank you for subscribing!');e.value='';}">
-                    <input class="post-newsletter-input" type="email" placeholder="Enter your business email" required>
+                <form class="post-newsletter-form" novalidate>
+                    <input class="post-newsletter-input" type="email" placeholder="Enter your business email" aria-label="Email address" required>
                     <button class="post-newsletter-btn" type="submit">Subscribe</button>
                 </form>
             </section>
@@ -564,3 +564,58 @@ function renderSkeletonPosts(count = 3) {
     }
     return html;
 }
+
+/**
+ * Newsletter subscription (F7) - shared frontend email validation.
+ * Event delegation is used because the newsletter form is rendered
+ * dynamically with each blog post.
+ */
+document.addEventListener('submit', function (event) {
+    const form = event.target;
+    if (!form || !form.classList || !form.classList.contains('post-newsletter-form')) return;
+
+    event.preventDefault();
+
+    const input = form.querySelector('input[type="email"]');
+    const button = form.querySelector('.post-newsletter-btn');
+    if (!input || !button) return;
+    if (button.disabled) return; // ignore repeated clicks while handling
+
+    let result;
+    if (window.CRFormValidator) {
+        result = window.CRFormValidator.validateEmail(input.value);
+    } else {
+        const value = String(input.value || '').trim();
+        const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+        result = { valid: ok, error: ok ? '' : 'Please enter a valid email address.' };
+    }
+
+    if (!result.valid) {
+        if (window.CRFormValidator) window.CRFormValidator.showError(input, result.error);
+        input.focus();
+        return;
+    }
+
+    if (window.CRFormValidator) window.CRFormValidator.clearError(input);
+    button.disabled = true;
+    input.value = '';
+    alert('Thank you for subscribing!');
+    setTimeout(function () { button.disabled = false; }, 1000);
+});
+
+// Validate / clear the newsletter email while the visitor types or leaves the field.
+document.addEventListener('focusout', function (event) {
+    const input = event.target;
+    if (!input || !input.classList || !input.classList.contains('post-newsletter-input')) return;
+    if (!window.CRFormValidator) return;
+    window.CRFormValidator.validateField(input);
+});
+
+document.addEventListener('input', function (event) {
+    const input = event.target;
+    if (!input || !input.classList || !input.classList.contains('post-newsletter-input')) return;
+    if (!window.CRFormValidator) return;
+    if (window.CRFormValidator.validateEmail(input.value).valid) {
+        window.CRFormValidator.clearError(input);
+    }
+});

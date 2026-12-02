@@ -25,6 +25,18 @@ document.addEventListener('DOMContentLoaded', function () {
 
   let selectedFile = null;
 
+  // =========================================================================
+  // Shared email validation (js/form-validation.js)
+  // =========================================================================
+  const applicantEmailInput = document.getElementById('applicantEmail');
+  const emailErrorText = document.querySelector('#emailGroup .error-message');
+
+  function getEmailValidation(value) {
+    if (window.CRFormValidator) return window.CRFormValidator.validateEmail(value);
+    const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim());
+    return { valid: ok, error: ok ? '' : 'Please enter a valid email address.' };
+  }
+
   // Allowed file extensions and max size (5 MB)
   const ALLOWED_EXTENSIONS = ['pdf', 'doc', 'docx'];
   const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
@@ -455,11 +467,28 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function isValidEmail(email) {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    return getEmailValidation(email).valid;
+  }
+
+  // Validate the email on blur and clear the error once corrected.
+  if (applicantEmailInput) {
+    applicantEmailInput.addEventListener('blur', function () {
+      const result = getEmailValidation(applicantEmailInput.value);
+      if (emailErrorText) emailErrorText.textContent = result.error || 'Please enter a valid email address.';
+      validateField('emailGroup', result.valid);
+    });
+    applicantEmailInput.addEventListener('input', function () {
+      const emailGroup = document.getElementById('emailGroup');
+      if (emailGroup && emailGroup.classList.contains('has-error') &&
+        getEmailValidation(applicantEmailInput.value).valid) {
+        emailGroup.classList.remove('has-error');
+      }
+    });
   }
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
+    if (submitBtn.disabled) return; // prevent duplicate submissions
 
     let isFormValid = true;
 
@@ -471,10 +500,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const nameVal = nameInput.value.trim();
     if (!validateField('nameGroup', nameVal.length >= 2)) isFormValid = false;
 
-    // 2. Email
-    const emailInput = document.getElementById('applicantEmail');
+    // 2. Email (shared frontend validator)
+    const emailInput = applicantEmailInput || document.getElementById('applicantEmail');
     const emailVal = emailInput.value.trim();
-    if (!validateField('emailGroup', isValidEmail(emailVal))) isFormValid = false;
+    const emailResult = getEmailValidation(emailVal);
+    if (emailErrorText) emailErrorText.textContent = emailResult.error || 'Please enter a valid email address.';
+    if (!validateField('emailGroup', emailResult.valid)) isFormValid = false;
 
     // 3. Phone
     const phoneInput = document.getElementById('applicantPhone');
