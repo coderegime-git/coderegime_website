@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -1461,7 +1461,10 @@
                             </div>
                             <div class="form-group">
                                 <label>Phone Number</label>
-                                <input type="tel" id="phone" placeholder="+1 (555) 000-0000" />
+                                <div class="cr-phone-input-group" style="display:flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:0 12px;background:rgba(255,255,255,0.03);">
+                                    <div id="contactPagePhonePrefix"></div>
+                                    <input type="tel" id="phone" placeholder="(555) 000-0000" style="border:none;background:transparent;padding-left:0;flex:1;min-width:0;" />
+                                </div>
                             </div>
                         </div>
 
@@ -1486,15 +1489,33 @@
                         <div class="form-group">
                             <label>Service Required <span>*</span></label>
                             <select id="service">
-                                <option value="" disabled selected>Select a service</option>
-                                <option>Custom Software Development</option>
-                                <option>Mobile App Development</option>
-                                <option>Web Application Development</option>
-                                <option>UI/UX Design</option>
-                                <option>Cloud & DevOps</option>
-                                <option>AI / Machine Learning</option>
-                                <option>Quality Assurance & Testing</option>
-                                <option>Other</option>
+                                <option value="" disabled selected>Select Product / Service</option>
+                                <optgroup label="Services">
+                                    <option value="ai-ecommerce-development">AI eCommerce Development</option>
+                                    <option value="clone-script-development-services">Clone Script Development Services</option>
+                                    <option value="blockchain-development">Blockchain Development Services</option>
+                                    <option value="ai-custom-web-development">AI Custom Web Development</option>
+                                    <option value="mobile-app-development">Mobile App Development</option>
+                                    <option value="ios-app-development">iOS App Development</option>
+                                    <option value="flutter-app-development">Flutter Development</option>
+                                    <option value="android-app-development">Android App Development</option>
+                                    <option value="web-app-development">Web App Development Services</option>
+                                    <option value="enterprise-app-development">Enterprise App Development</option>
+                                    <option value="crm-development-services">CRM Development Services</option>
+                                    <option value="custom-software-development">Custom Software Development</option>
+                                    <option value="wellness-app-development">Wellness App Development</option>
+                                    <option value="logistics-app-development">Logistics App Development</option>
+                                    <option value="digital-marketing-services">Digital Marketing Services</option>
+                                </optgroup>
+                                <optgroup label="Products">
+                                    <option value="uber-clone">CabRegime - Uber Clone</option>
+                                    <option value="ubereats-clone">FoodRegime - Ubereats clone</option>
+                                    <option value="uber-for-handyman-app">HandymanRegime - Uber for Handman</option>
+                                    <option value="fintech-app">Fintech App Development</option>
+                                    <option value="flight-booking-app">Flight Booking App</option>
+                                    <option value="ai-social-media-management">AI Social Media Management</option>
+                                    <option value="others">Others</option>
+                                </optgroup>
                             </select>
                         </div>
 
@@ -1922,11 +1943,30 @@
             });
         }
 
+        (function initContactPageCountryPicker() {
+            function mount() {
+                var el = document.getElementById('contactPagePhonePrefix');
+                if (el && window.CRCountryPicker && !window._contactPageCountryPicker) {
+                    window._contactPageCountryPicker = window.CRCountryPicker.attach(el, { defaultCountry: 'US' });
+                }
+            }
+            if (window.CRCountryPicker) {
+                mount();
+            } else {
+                var s = document.createElement('script');
+                s.src = '/js/country-code-picker.js';
+                s.onload = mount;
+                document.head.appendChild(s);
+            }
+        })();
+
         function handleSubmit() {
             const fname = document.getElementById('fname').value.trim();
             const lname = document.getElementById('lname').value.trim();
             const email = document.getElementById('email').value.trim();
-            const phone = document.getElementById('phone').value.trim();
+            const rawPhone = document.getElementById('phone').value.trim();
+            const contactDialCode = window._contactPageCountryPicker ? window._contactPageCountryPicker.getDialCode() : '+1';
+            const phone = rawPhone ? (contactDialCode + ' ' + rawPhone) : '';
             const company = document.getElementById('company').value.trim();
             const budget = document.getElementById('budget').value;
             const service = document.getElementById('service').value;

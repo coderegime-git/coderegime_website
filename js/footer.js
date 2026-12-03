@@ -551,56 +551,77 @@ document.addEventListener("DOMContentLoaded", function () {
                   <h2 class="cp-heading" id="contactPopupLabel">Share Your Vision &amp; Get Instant Revert</h2>
                   <p class="cp-subtitle">Reach our experts anytime to avail upfront insights on project overview.</p>
                 </div>
-                <form class="cp-form">
+                <form class="cp-form" novalidate>
                   <div class="cp-row">
+                    <div class="cp-field-group">
+                      <div class="cp-field">
+                        <span class="cp-icon"><i class="far fa-user"></i></span>
+                        <input type="text" id="name" placeholder="Full name" required>
+                      </div>
+                      <div class="cp-error-msg" id="cp-error-name" aria-live="polite"></div>
+                    </div>
+                    <div class="cp-field-group">
+                      <div class="cp-field">
+                        <span class="cp-icon"><i class="far fa-building"></i></span>
+                        <input type="text" id="company" placeholder="Company Name">
+                      </div>
+                      <div class="cp-error-msg" id="cp-error-company" aria-live="polite"></div>
+                    </div>
+                  </div>
+                  <div class="cp-field-group">
                     <div class="cp-field">
-                      <span class="cp-icon"><i class="far fa-user"></i></span>
-                      <input type="text" id="name" placeholder="Full name" required>
+                      <span class="cp-icon"><i class="far fa-envelope"></i></span>
+                      <input type="email" id="email" placeholder="example@youremail.com" required>
                     </div>
-                    <div class="cp-field">
-                      <span class="cp-icon"><i class="far fa-building"></i></span>
-                      <input type="text" id="company" placeholder="Company Name">
+                    <div class="cp-error-msg" id="cp-error-email" aria-live="polite"></div>
+                  </div>
+                  <div class="cp-field-group">
+                    <div class="cp-field cp-field--phone">
+                      <div class="cp-phone-prefix" id="cpPhonePrefix"></div>
+                      <input type="tel" id="mobile" placeholder="Phone number">
                     </div>
+                    <div class="cp-error-msg" id="cp-error-mobile" aria-live="polite"></div>
                   </div>
-                  <div class="cp-field">
-                    <span class="cp-icon"><i class="far fa-envelope"></i></span>
-                    <input type="email" id="email" placeholder="example@youremail.com" required>
-                  </div>
-                  <div class="cp-field cp-field--phone">
-                    <div class="cp-phone-prefix">
-                      <svg class="cp-flag" viewBox="0 0 640 480" width="16" height="12"><path d="M0 0h640v160H0z" fill="#f93"/><path d="M0 160h640v160H0z" fill="#fff"/><path d="M0 320h640v160H0z" fill="#128807"/><circle cx="320" cy="240" r="40" fill="#008"/></svg>
-                      <i class="fas fa-chevron-down cp-chevron"></i>
-                      <span class="cp-code">+91</span>
-                    </div>
-                    <input type="tel" id="mobile" placeholder="Phone number">
-                  </div>
-                  <div class="cp-field cp-field--select">
-                    <span class="cp-icon"><i class="fas fa-layer-group"></i></span>
-                    <select id="service">
+                  <div class="cp-field-group">
+                    <div class="cp-field cp-field--select">
+                      <span class="cp-icon"><i class="fas fa-layer-group"></i></span>
+                      <select id="service">
                       <option value="" disabled selected>Select Product / Service</option>
                       <optgroup label="Services">
+                        <option value="ai-ecommerce-development">AI eCommerce Development</option>
+                        <option value="clone-script-development-services">Clone Script Development Services</option>
                         <option value="blockchain-development">Blockchain Development Services</option>
+                        <option value="ai-custom-web-development">AI Custom Web Development</option>
                         <option value="mobile-app-development">Mobile App Development</option>
                         <option value="ios-app-development">iOS App Development</option>
                         <option value="flutter-app-development">Flutter Development</option>
                         <option value="android-app-development">Android App Development</option>
                         <option value="web-app-development">Web App Development Services</option>
                         <option value="enterprise-app-development">Enterprise App Development</option>
-                        <option value="ai-social-media-management">AI Social Media Management</option>
-                        <option value="ai-solutions">Custom AI Solutions</option>
+                        <option value="crm-development-services">CRM Development Services</option>
+                        <option value="custom-software-development">Custom Software Development</option>
+                        <option value="wellness-app-development">Wellness App Development</option>
+                        <option value="logistics-app-development">Logistics App Development</option>
+                        <option value="digital-marketing-services">Digital Marketing Services</option>
                       </optgroup>
-                      <optgroup label="Products / Clone Scripts">
+                      <optgroup label="Products">
                         <option value="uber-clone">CabRegime - Uber Clone</option>
                         <option value="ubereats-clone">FoodRegime - Ubereats clone</option>
                         <option value="uber-for-handyman-app">HandymanRegime - Uber for Handman</option>
-                        <option value="fintech-app">Fintech App</option>
+                        <option value="fintech-app">Fintech App Development</option>
                         <option value="flight-booking-app">Flight Booking App</option>
-                        <option value="clone-scripts">Other Clone Scripts</option>
+                        <option value="ai-social-media-management">AI Social Media Management</option>
+                        <option value="others">Others</option>
                       </optgroup>
                     </select>
+                    </div>
+                    <div class="cp-error-msg" id="cp-error-service" aria-live="polite"></div>
                   </div>
-                  <div class="cp-field cp-field--textarea">
-                    <textarea id="requirements" rows="2" placeholder="How can we help you? Describe your requirements..."></textarea>
+                  <div class="cp-field-group">
+                    <div class="cp-field cp-field--textarea">
+                      <textarea id="requirements" rows="2" placeholder="How can we help you? Describe your requirements..."></textarea>
+                    </div>
+                    <div class="cp-error-msg" id="cp-error-requirements" aria-live="polite"></div>
                   </div>
                   <button type="submit" class="cp-submit">
                     <span>Book Free Consultation</span>
@@ -788,7 +809,7 @@ document.addEventListener("DOMContentLoaded", function () {
     function markPopupAsShown() {
       try {
         sessionStorage.setItem(POPUP_STORAGE_KEY, "true");
-      } catch (e) {}
+      } catch (e) { }
     }
 
     const contactPopupModalEl = document.getElementById("contactPopup");
@@ -818,42 +839,155 @@ document.addEventListener("DOMContentLoaded", function () {
       }, 6500);
     }
 
-    // Form submission logic for the modal
+    // Form submission & field-level validation for the modal
     const contactPopupForm = document.querySelector("#contactPopup .cp-form");
     if (contactPopupForm) {
-      // Shared frontend email validation: validate on blur, block invalid submits.
-      const popupEmailField = contactPopupForm.querySelector("#email");
-      if (popupEmailField && window.CRFormValidator) {
-        window.CRFormValidator.registerField(popupEmailField);
+      let popupCountryPicker = null;
+      const cpPhonePrefix = contactPopupForm.querySelector("#cpPhonePrefix");
+      function initPopupCountryPicker() {
+        if (cpPhonePrefix && window.CRCountryPicker && !popupCountryPicker) {
+          popupCountryPicker = window.CRCountryPicker.attach(cpPhonePrefix, { defaultCountry: "IN" });
+        }
+      }
+      if (window.CRCountryPicker) {
+        initPopupCountryPicker();
+      } else {
+        const cpScript = document.createElement("script");
+        cpScript.src = "/js/country-code-picker.js";
+        cpScript.onload = initPopupCountryPicker;
+        document.head.appendChild(cpScript);
+      }
+      const popupFields = {
+        name: contactPopupForm.querySelector("#name"),
+        company: contactPopupForm.querySelector("#company"),
+        email: contactPopupForm.querySelector("#email"),
+        mobile: contactPopupForm.querySelector("#mobile"),
+        service: contactPopupForm.querySelector("#service"),
+        requirements: contactPopupForm.querySelector("#requirements")
+      };
+
+      const validators = {
+        name(val) {
+          const v = val.trim();
+          if (!v) return "Please enter your full name.";
+          if (v.length < 2) return "Full name must be at least 2 characters.";
+          if (v.length > 100) return "Full name cannot exceed 100 characters.";
+          if (!/^[A-Za-z\s.'-]+$/.test(v)) return "Full name can only contain letters, spaces, dots, hyphens, or apostrophes.";
+          return "";
+        },
+        company(val) {
+          const v = val.trim();
+          if (!v) return "Please enter your company name.";
+          if (v.length < 2) return "Company name must be at least 2 characters.";
+          if (v.length > 100) return "Company name cannot exceed 100 characters.";
+          return "";
+        },
+        email(val) {
+          if (window.CRFormValidator && typeof window.CRFormValidator.validateEmail === "function") {
+            const res = window.CRFormValidator.validateEmail(val);
+            return res.valid ? "" : (res.error || "Please enter a valid email address.");
+          }
+          const v = val.trim();
+          if (!v) return "Please enter your email address.";
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return "Please enter a valid email address.";
+          return "";
+        },
+        mobile(val) {
+          const v = val.trim();
+          if (!v) return "Please enter your phone number.";
+          if (!/^[+\d\s()-]+$/.test(v)) return "Phone number can only contain digits, spaces, +, -, or parentheses.";
+          const digits = v.replace(/\D/g, "");
+          if (digits.length < 7 || digits.length > 15) return "Phone number must be between 7 and 15 digits.";
+          return "";
+        },
+        service(val, el) {
+          if (!el || el.selectedIndex <= 0 || !val) return "Please select a product or service.";
+          return "";
+        },
+        requirements(val) {
+          const v = val.trim();
+          if (!v) return "Please describe your requirements.";
+          if (v.length < 10) return "Please provide at least 10 characters describing your requirements.";
+          if (v.length > 1000) return "Requirements cannot exceed 1000 characters.";
+          return "";
+        }
+      };
+
+      function setFieldError(key, message) {
+        const input = popupFields[key];
+        const errorEl = contactPopupForm.querySelector("#cp-error-" + key);
+        const fieldBox = input ? input.closest(".cp-field") : null;
+        if (message) {
+          if (fieldBox) fieldBox.classList.add("cp-field--invalid");
+          if (input) input.setAttribute("aria-invalid", "true");
+          if (errorEl) errorEl.textContent = message;
+        } else {
+          if (fieldBox) fieldBox.classList.remove("cp-field--invalid");
+          if (input) input.removeAttribute("aria-invalid");
+          if (errorEl) errorEl.textContent = "";
+        }
+      }
+
+      function validatePopupField(key) {
+        const input = popupFields[key];
+        if (!input || !validators[key]) return true;
+        const error = validators[key](input.value, input);
+        setFieldError(key, error);
+        return !error;
+      }
+
+      function clearAllPopupErrors() {
+        Object.keys(popupFields).forEach(key => setFieldError(key, ""));
+      }
+
+      Object.keys(popupFields).forEach(key => {
+        const input = popupFields[key];
+        if (!input) return;
+        const eventType = input.tagName === "SELECT" ? "change" : "blur";
+        input.addEventListener(eventType, () => validatePopupField(key));
+        input.addEventListener("input", () => {
+          const fieldBox = input.closest(".cp-field");
+          if (fieldBox && fieldBox.classList.contains("cp-field--invalid")) {
+            validatePopupField(key);
+          }
+        });
+      });
+
+      if (contactPopupModalEl) {
+        contactPopupModalEl.addEventListener("hidden.bs.modal", clearAllPopupErrors);
       }
 
       contactPopupForm.addEventListener("submit", function (e) {
         e.preventDefault();
 
-        if (window.CRFormValidator && !window.CRFormValidator.validateField(popupEmailField)) {
-          if (popupEmailField) popupEmailField.focus();
+        let firstInvalid = null;
+        let allValid = true;
+        Object.keys(popupFields).forEach(key => {
+          const isValid = validatePopupField(key);
+          if (!isValid) {
+            allValid = false;
+            if (!firstInvalid && popupFields[key]) {
+              firstInvalid = popupFields[key];
+            }
+          }
+        });
+
+        if (!allValid) {
+          if (firstInvalid) firstInvalid.focus();
           return;
         }
 
-        const fname = contactPopupForm.querySelector("#name") ? contactPopupForm.querySelector("#name").value.trim() : '';
-        const email = contactPopupForm.querySelector("#email") ? contactPopupForm.querySelector("#email").value.trim() : '';
-        const company = contactPopupForm.querySelector("#company") ? contactPopupForm.querySelector("#company").value.trim() : '';
-        const phone = contactPopupForm.querySelector("#mobile") ? contactPopupForm.querySelector("#mobile").value.trim() : '';
+        const fname = popupFields.name ? popupFields.name.value.trim() : '';
+        const email = popupFields.email ? popupFields.email.value.trim() : '';
+        const company = popupFields.company ? popupFields.company.value.trim() : '';
+        const rawPhone = popupFields.mobile ? popupFields.mobile.value.trim() : '';
+        const dialCode = popupCountryPicker ? popupCountryPicker.getDialCode() : '+91';
+        const phone = rawPhone ? (dialCode + ' ' + rawPhone) : '';
 
-        const serviceEl = contactPopupForm.querySelector("#service");
+        const serviceEl = popupFields.service;
         const service = serviceEl && serviceEl.selectedIndex > 0 ? serviceEl.options[serviceEl.selectedIndex].text : '';
 
-        const requirements = contactPopupForm.querySelector("#requirements");
-        const message = requirements ? requirements.value.trim() : '';
-
-        if (!fname || !email || !message) {
-          Swal.fire({
-            icon: 'warning',
-            title: 'Missing Fields',
-            text: 'Please fill in Name, Email, and your requirements.'
-          });
-          return;
-        }
+        const message = popupFields.requirements ? popupFields.requirements.value.trim() : '';
 
         const submitBtn = contactPopupForm.querySelector('.cp-submit');
         if (submitBtn.disabled) return; // ignore repeated clicks while sending
@@ -889,7 +1023,7 @@ document.addEventListener("DOMContentLoaded", function () {
               markPopupAsShown();
               try {
                 localStorage.setItem(POPUP_SUBMITTED_KEY, "true");
-              } catch (e) {}
+              } catch (e) { }
 
               if (window.bootstrap) {
                 const modalEl = document.getElementById("contactPopup");

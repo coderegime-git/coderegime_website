@@ -1014,6 +1014,36 @@ hr
   border-bottom-color: rgb(9, 62, 176);
 }
 
+#contactPopup .cp-field-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+}
+
+#contactPopup .cp-field.cp-field--invalid,
+#contactPopup .cp-field.cp-field--invalid:focus-within {
+  border-bottom-color: #e5484d;
+}
+
+#contactPopup .cp-field.cp-field--invalid .cp-icon {
+  color: #e5484d;
+}
+
+#contactPopup .cp-error-msg {
+  color: #e5484d;
+  font-size: 11.5px;
+  line-height: 1.35;
+  font-weight: 500;
+  margin-top: 4px;
+  text-align: left;
+  word-break: break-word;
+}
+
+#contactPopup .cp-error-msg:empty {
+  display: none;
+}
+
 #contactPopup .cp-icon {
   color: #94a3b8;
   font-size: 13px;
