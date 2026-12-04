@@ -2326,9 +2326,11 @@ a>.teck-item:hover::after {
   margin-right: 25px;
 }
 
-.benefits-faq .accordion-button h3 {
+.benefits-faq .accordion-button .accordion-title {
   font-size: 30px;
   color: var(--black-color);
+  font-family: var(--header-family);
+  margin-right: 0;
 }
 
 .benefits-faq .accordion .accordion-item {
@@ -2355,7 +2357,7 @@ a>.teck-item:hover::after {
   color: var(--black-color);
 }
 
-.benefits-faq .accordion-button.collapsed h3 {
+.benefits-faq .accordion-button.collapsed .accordion-title {
   color: var(--black-color);
   font-weight: 500;
 }
@@ -2379,7 +2381,7 @@ a>.teck-item:hover::after {
   color: var(--white-color);
 }
 
-.benefits-faq .accordion-button h3 {
+.benefits-faq .accordion-button .accordion-title {
   color: var(--white-color);
   font-weight: 600;
 }
@@ -3089,7 +3091,7 @@ a>.teck-item:hover::after {
     font-size: 30px;
   }
 
-  .benefits-faq .accordion-button h3 {
+  .benefits-faq .accordion-button .accordion-title {
     font-size: 20px;
   }
 
@@ -3322,9 +3324,14 @@ a>.teck-item:hover::after {
   justify-content: center;
 }
 
-.flip-card-back h3 {
+.flip-card-back h3,
+.flip-card-back .flip-card-back-title {
   color: #fff !important;
   margin-bottom: 10px;
+  font-family: var(--header-family);
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 43px;
 }
 
 .flip-card-back p {
