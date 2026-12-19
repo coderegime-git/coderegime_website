@@ -1,6 +1,10 @@
 from flask import Flask, request, abort, make_response, jsonify
 from flask_cors import CORS
 from dotenv import load_dotenv
+import copy
+import html as html_utils
+import json
+import logging
 import requests
 import re
 import os
@@ -30,17 +34,113 @@ HR_EMAILS = [e.strip() for e in os.getenv('HR_EMAIL', 'hr@coderegimetechnologies
 
 # The URL of your WordPress API (WordPress.com v1 API)
 WP_API_URL = "https://public-api.wordpress.com/rest/v1.1/sites/coderegimeblog.wordpress.com/posts/slug:"
+SITE_BASE_URL = "https://www.coderegimetechnologies.com"
+DEFAULT_BLOG_DESCRIPTION = "Insights on software development and technology."
+DEFAULT_BLOG_IMAGE = f"{SITE_BASE_URL}/images/color-logo.png"
+ARTICLE_SCHEMAS_PATH = os.path.join(os.path.dirname(__file__), 'article_schemas.json')
+
+logger = logging.getLogger(__name__)
+
+
+def load_article_schemas(schema_path=ARTICLE_SCHEMAS_PATH):
+    """Load curated Article JSON-LD schemas keyed by lowercase slug."""
+    try:
+        with open(schema_path, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+    except FileNotFoundError:
+        logger.warning("Article schemas file not found at %s; falling back to empty dict.", schema_path)
+        return {}
+    except json.JSONDecodeError as exc:
+        logger.warning("Invalid JSON in article schemas file %s (%s); falling back to empty dict.", schema_path, exc)
+        return {}
+
+    if not isinstance(data, dict):
+        logger.warning("Expected JSON object in article schemas file %s; falling back to empty dict.", schema_path)
+        return {}
+
+    return {str(k).strip('/').lower(): v for k, v in data.items()}
+
+
+ARTICLE_SCHEMAS = load_article_schemas()
+
 
 def strip_html_tags(text):
-    """Remove html tags from a string"""
-    clean = re.compile('<.*?>')
-    return re.sub(clean, '', text).strip()
+    """Remove HTML tags, unescape HTML entities, and collapse whitespace."""
+    if not text:
+        return ''
+    no_tags = re.sub(r'<[^>]+>', ' ', text)
+    unescaped = html_utils.unescape(no_tags)
+    return re.sub(r'\s+', ' ', unescaped).strip()
+
+
+def truncate_description(text, max_len=160):
+    """Trim text cleanly on a word boundary to at most max_len characters."""
+    if not text or len(text) <= max_len:
+        return text
+    cutoff = max_len - 3
+    # Include cutoff index so a space right after cutoff preserves the full word.
+    candidate = text[:cutoff + 1]
+    if ' ' in candidate:
+        trimmed = candidate.rsplit(' ', 1)[0]
+        if trimmed:
+            return f"{trimmed}..."
+    return f"{text[:cutoff].rstrip()}..."
+
 
 def get_featured_image(post):
     """Extract featured image from WordPress v1 post data"""
     if post.get('featured_image'):
         return post['featured_image']
-    return 'https://www.coderegimetechnologies.com/images/color-logo.png'
+    return DEFAULT_BLOG_IMAGE
+
+
+def build_article_schema(slug_key, post, title, wp_meta_desc, image):
+    """Build curated or fallback Article JSON-LD schema and return (schema_dict, meta_desc)."""
+    curated = ARTICLE_SCHEMAS.get(slug_key)
+    if curated:
+        meta_desc = curated.get('description') or wp_meta_desc
+        article_schema = copy.deepcopy(curated)
+        if not article_schema.get('image'):
+            article_schema['image'] = image
+    else:
+        meta_desc = wp_meta_desc
+        article_schema = {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "mainEntityOfPage": {
+                "@type": "WebPage",
+                "@id": f"{SITE_BASE_URL}/blog/{slug_key}/",
+            },
+            "headline": title,
+            "description": truncate_description(wp_meta_desc, 160),
+            "image": image,
+            "author": {
+                "@type": "Organization",
+                "name": "Code Regime",
+                "url": f"{SITE_BASE_URL}/",
+            },
+            "publisher": {
+                "@type": "Organization",
+                "name": "Code Regime Technologies",
+                "logo": {
+                    "@type": "ImageObject",
+                    "url": DEFAULT_BLOG_IMAGE,
+                },
+            },
+        }
+
+    if post.get('date'):
+        article_schema['datePublished'] = post['date']
+    if post.get('modified'):
+        article_schema['dateModified'] = post['modified']
+
+    return article_schema, meta_desc
+
+
+def serialize_json_ld(schema_obj):
+    """Serialize a JSON-LD dict into an HTML <script> tag safely."""
+    schema_json = json.dumps(schema_obj, indent=2, ensure_ascii=False).replace('</', '<\\/')
+    return f'<script type="application/ld+json">\n{schema_json}\n</script>'
 
 def send_smtp_email(to_addrs, subject, html_body, text_body=None, reply_to=None, attachment_data=None, attachment_filename=None):
     """
@@ -381,7 +481,9 @@ def send_inquiry():
 # =========================================================================
 
 @app.route('/blog/<slug>')
+@app.route('/blog/<slug>/')
 def serve_blog_post(slug):
+    slug_key = slug.strip('/').lower()
     post = None
     # 1. Fetch the post from WordPress
     try:
@@ -398,19 +500,30 @@ def serve_blog_post(slug):
 
     # 2. Extract SEO data
     if post:
-        title = post.get('title', 'Code Regime Blog Post')
-        title = title.replace('&#8211;', '-').replace('&#8217;', "'").replace('&amp;', '&')
-        
-        excerpt = post.get('excerpt', 'Insights on software development and technology.')
-        description = strip_html_tags(excerpt)
-            
+        raw_title = post.get('title') or 'Code Regime Blog Post'
+        title = re.sub(r'\s+', ' ', html_utils.unescape(raw_title)).strip() or 'Code Regime Blog Post'
+
+        wp_meta_desc = strip_html_tags(post.get('excerpt', '')) or DEFAULT_BLOG_DESCRIPTION
         image = get_featured_image(post)
-        content = post.get('content', '')
-        
+        content = post.get('content') or ''
+
+        article_schema, description = build_article_schema(
+            slug_key=slug_key,
+            post=post,
+            title=title,
+            wp_meta_desc=wp_meta_desc,
+            image=image,
+        )
+        article_schema_tag = serialize_json_ld(article_schema)
+
         keywords = "Code Regime, blog, software development"
-        if 'tags' in post and post['tags']:
-            tags_dict = post['tags']
-            tags_list = [tags_dict[k].get('name', '') for k in tags_dict.keys() if tags_dict[k].get('name')]
+        tags_dict = post.get('tags')
+        if isinstance(tags_dict, dict) and tags_dict:
+            tags_list = [
+                html_utils.unescape(tag_data['name']).strip()
+                for tag_data in tags_dict.values()
+                if isinstance(tag_data, dict) and tag_data.get('name')
+            ]
             if tags_list:
                 keywords = ", ".join(tags_list)
     else:
@@ -418,8 +531,9 @@ def serve_blog_post(slug):
         title = "Code Regime Blog - Tech Insights & Dev Updates"
         description = "Explore expert articles on mobile app development, web apps, SaaS, AI tools, and clone scripts. Stay updated with Code Regime Technologies' blog page."
         keywords = "Code Regime, blog, software development"
-        image = "https://www.coderegimetechnologies.com/images/color-logo.png"
+        image = DEFAULT_BLOG_IMAGE
         content = "<p>Loading content...</p>"
+        article_schema_tag = ''
 
     # 3. Read the post.html template
     template_path = os.path.join(os.path.dirname(__file__), 'post.html')
@@ -430,21 +544,26 @@ def serve_blog_post(slug):
         return "Template not found", 500
 
     # 4. Inject SEO tags
-    current_url = f"https://www.coderegimetechnologies.com/blog/{slug}"
-    
-    html = html.replace('{{SEO_TITLE}}', title)
-    html = html.replace('{{SEO_DESC}}', description)
-    html = html.replace('{{SEO_KEYWORDS}}', keywords)
-    html = html.replace('{{SEO_IMAGE}}', image)
-    html = html.replace('{{SEO_URL}}', current_url)
-    html = html.replace('{{POST_TITLE}}', title)
-    html = html.replace('{{POST_IMAGE}}', image)
-    html = html.replace('{{POST_CONTENT}}', content)
+    current_url = f"{SITE_BASE_URL}/blog/{slug_key}"
+
+    replacements = {
+        '<!-- {{ARTICLE_SCHEMA}} -->': article_schema_tag,
+        '{{SEO_TITLE}}': html_utils.escape(title, quote=True),
+        '{{SEO_DESC}}': html_utils.escape(description, quote=True),
+        '{{SEO_KEYWORDS}}': html_utils.escape(keywords, quote=True),
+        '{{SEO_IMAGE}}': html_utils.escape(image, quote=True),
+        '{{SEO_URL}}': html_utils.escape(current_url, quote=True),
+        '{{POST_TITLE}}': html_utils.escape(title, quote=True),
+        '{{POST_IMAGE}}': html_utils.escape(image, quote=True),
+        '{{POST_CONTENT}}': content,
+    }
+    placeholder_pattern = re.compile('|'.join(re.escape(k) for k in replacements))
+    html = placeholder_pattern.sub(lambda m: replacements[m.group(0)], html)
 
     # 5. Return the modified HTML with a 404 status code if the post was not found
     if not post:
         return html, 404
-        
+
     return html
 
 if __name__ == '__main__':

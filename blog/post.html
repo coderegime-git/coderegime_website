@@ -104,6 +104,7 @@
         }
     ]
     </script>
+    <!-- {{ARTICLE_SCHEMA}} -->
 
     <!-- Google Tag Manager -->
     <script>(function (w, d, s, l, i) {
@@ -834,6 +835,102 @@
                 setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', titleText);
                 setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', metaDesc);
                 setMeta('meta[name="twitter:image"]', 'name', 'twitter:image', featuredImgUrl);
+
+                // Client-side Article JSON-LD fallback (only when SSR did not already inject one)
+                function ensureClientArticleSchema(postData, schemaMeta) {
+                    function containsArticle(node) {
+                        if (!node || typeof node !== 'object') return false;
+                        if (Array.isArray(node)) {
+                            return node.some(containsArticle);
+                        }
+                        const typeVal = node['@type'];
+                        if (typeVal === 'Article' || (Array.isArray(typeVal) && typeVal.includes('Article'))) {
+                            return true;
+                        }
+                        if (Array.isArray(node['@graph']) && containsArticle(node['@graph'])) {
+                            return true;
+                        }
+                        return false;
+                    }
+
+                    const existingScripts = document.querySelectorAll('script[type="application/ld+json"]');
+                    for (const scriptEl of existingScripts) {
+                        const rawJson = (scriptEl.textContent || '').trim();
+                        if (!rawJson) continue;
+                        try {
+                            if (containsArticle(JSON.parse(rawJson))) {
+                                return;
+                            }
+                        } catch (err) {
+                            // Ignore malformed JSON-LD blocks
+                        }
+                    }
+
+                    function decodeHtmlEntities(value) {
+                        if (!value) return '';
+                        const decoder = document.createElement('textarea');
+                        decoder.innerHTML = value;
+                        return decoder.value.replace(/\s+/g, ' ').trim();
+                    }
+
+                    const cleanHeadline = decodeHtmlEntities(schemaMeta.headline);
+                    let cleanDescription = decodeHtmlEntities(schemaMeta.description);
+                    if (!cleanDescription) {
+                        cleanDescription = 'Insights on software development and technology.';
+                    } else if (cleanDescription.length > 160) {
+                        const candidate = cleanDescription.slice(0, 158);
+                        const lastSpace = candidate.lastIndexOf(' ');
+                        cleanDescription = (lastSpace > 0 ? candidate.slice(0, lastSpace) : cleanDescription.slice(0, 157).trimEnd()) + '...';
+                    }
+
+                    const articleSchema = {
+                        '@context': 'https://schema.org',
+                        '@type': 'Article',
+                        mainEntityOfPage: {
+                            '@type': 'WebPage',
+                            '@id': schemaMeta.url
+                        },
+                        headline: cleanHeadline,
+                        description: cleanDescription,
+                        image: schemaMeta.image,
+                        author: {
+                            '@type': 'Organization',
+                            name: 'Code Regime',
+                            url: 'https://www.coderegimetechnologies.com/'
+                        },
+                        publisher: {
+                            '@type': 'Organization',
+                            name: 'Code Regime Technologies',
+                            logo: {
+                                '@type': 'ImageObject',
+                                url: 'https://www.coderegimetechnologies.com/images/color-logo.png'
+                            }
+                        }
+                    };
+
+                    if (postData && postData.date) {
+                        articleSchema.datePublished = postData.date;
+                    }
+                    if (postData && postData.modified) {
+                        articleSchema.dateModified = postData.modified;
+                    }
+
+                    const ldScript = document.createElement('script');
+                    ldScript.type = 'application/ld+json';
+                    ldScript.textContent = JSON.stringify(articleSchema, null, 2).replace(/<\//g, '<\\/');
+                    document.head.appendChild(ldScript);
+                }
+
+                const normalizedPostSlug = ((post && post.slug) || slug || '').replace(/^\/+|\/+$/g, '').toLowerCase();
+                const articleEntityUrl = normalizedPostSlug
+                    ? `https://www.coderegimetechnologies.com/blog/${normalizedPostSlug}/`
+                    : canonicalUrl;
+                ensureClientArticleSchema(post, {
+                    url: articleEntityUrl,
+                    headline: titleText,
+                    description: metaDesc,
+                    image: featuredImgUrl
+                });
 
                 // Table of Contents Extraction
                 const headings = Array.from(contentDisplay.querySelectorAll('h2, h3'));
